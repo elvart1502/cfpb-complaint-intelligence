@@ -1,0 +1,14 @@
+theme_id,theme,predicted_complaints,predicted_share,test_human_n,test_claude_agree,test_classifier_agree
+1,Payment posting errors,838,14.8,16,75.0,56.2
+2,Credit report dispute,899,15.9,19,63.2,47.4
+3,Repossession conduct,805,14.2,24,62.5,54.2
+4,Balance owed after repossession,238,4.2,6,66.7,50.0
+5,"Title, lien release, and payoff paperwork",488,8.6,8,75.0,87.5
+6,Hardship help denied,211,3.7,10,60.0,50.0
+7,"Interest, fees, and loan cost",522,9.2,17,70.6,52.9
+8,"Getting the loan: application, sale, and add-ons",853,15.0,22,40.9,40.9
+9,Loan is not mine,149,2.6,4,100.0,75.0
+10,Collection calls and treatment,65,1.1,6,50.0,0.0
+11,Vehicle defect,267,4.7,5,100.0,60.0
+12,Prove-the-debt demands,216,3.8,6,33.3,16.7
+13,Other or unclear,117,2.1,7,0.0,0.0

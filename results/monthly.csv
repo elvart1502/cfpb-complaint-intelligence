@@ -1,0 +1,79 @@
+month,theme_id,theme,complaints,month_total
+2025-09,1,Payment posting errors,165,992
+2025-09,2,Credit report dispute,168,992
+2025-09,3,Repossession conduct,127,992
+2025-09,4,Balance owed after repossession,44,992
+2025-09,5,"Title, lien release, and payoff paperwork",75,992
+2025-09,6,Hardship help denied,37,992
+2025-09,7,"Interest, fees, and loan cost",107,992
+2025-09,8,"Getting the loan: application, sale, and add-ons",146,992
+2025-09,9,Loan is not mine,28,992
+2025-09,10,Collection calls and treatment,12,992
+2025-09,11,Vehicle defect,27,992
+2025-09,12,Prove-the-debt demands,29,992
+2025-09,13,Other or unclear,27,992
+2025-10,1,Payment posting errors,135,957
+2025-10,2,Credit report dispute,180,957
+2025-10,3,Repossession conduct,144,957
+2025-10,4,Balance owed after repossession,19,957
+2025-10,5,"Title, lien release, and payoff paperwork",77,957
+2025-10,6,Hardship help denied,26,957
+2025-10,7,"Interest, fees, and loan cost",91,957
+2025-10,8,"Getting the loan: application, sale, and add-ons",125,957
+2025-10,9,Loan is not mine,20,957
+2025-10,10,Collection calls and treatment,9,957
+2025-10,11,Vehicle defect,48,957
+2025-10,12,Prove-the-debt demands,54,957
+2025-10,13,Other or unclear,29,957
+2025-11,1,Payment posting errors,152,1108
+2025-11,2,Credit report dispute,181,1108
+2025-11,3,Repossession conduct,158,1108
+2025-11,4,Balance owed after repossession,63,1108
+2025-11,5,"Title, lien release, and payoff paperwork",72,1108
+2025-11,6,Hardship help denied,42,1108
+2025-11,7,"Interest, fees, and loan cost",102,1108
+2025-11,8,"Getting the loan: application, sale, and add-ons",186,1108
+2025-11,9,Loan is not mine,35,1108
+2025-11,10,Collection calls and treatment,10,1108
+2025-11,11,Vehicle defect,53,1108
+2025-11,12,Prove-the-debt demands,37,1108
+2025-11,13,Other or unclear,17,1108
+2025-12,1,Payment posting errors,134,935
+2025-12,2,Credit report dispute,126,935
+2025-12,3,Repossession conduct,140,935
+2025-12,4,Balance owed after repossession,42,935
+2025-12,5,"Title, lien release, and payoff paperwork",94,935
+2025-12,6,Hardship help denied,45,935
+2025-12,7,"Interest, fees, and loan cost",76,935
+2025-12,8,"Getting the loan: application, sale, and add-ons",136,935
+2025-12,9,Loan is not mine,20,935
+2025-12,10,Collection calls and treatment,12,935
+2025-12,11,Vehicle defect,52,935
+2025-12,12,Prove-the-debt demands,39,935
+2025-12,13,Other or unclear,19,935
+2026-01,1,Payment posting errors,180,1172
+2026-01,2,Credit report dispute,167,1172
+2026-01,3,Repossession conduct,163,1172
+2026-01,4,Balance owed after repossession,49,1172
+2026-01,5,"Title, lien release, and payoff paperwork",121,1172
+2026-01,6,Hardship help denied,45,1172
+2026-01,7,"Interest, fees, and loan cost",102,1172
+2026-01,8,"Getting the loan: application, sale, and add-ons",171,1172
+2026-01,9,Loan is not mine,33,1172
+2026-01,10,Collection calls and treatment,16,1172
+2026-01,11,Vehicle defect,68,1172
+2026-01,12,Prove-the-debt demands,39,1172
+2026-01,13,Other or unclear,18,1172
+2026-02,1,Payment posting errors,72,504
+2026-02,2,Credit report dispute,77,504
+2026-02,3,Repossession conduct,73,504
+2026-02,4,Balance owed after repossession,21,504
+2026-02,5,"Title, lien release, and payoff paperwork",49,504
+2026-02,6,Hardship help denied,16,504
+2026-02,7,"Interest, fees, and loan cost",44,504
+2026-02,8,"Getting the loan: application, sale, and add-ons",89,504
+2026-02,9,Loan is not mine,13,504
+2026-02,10,Collection calls and treatment,6,504
+2026-02,11,Vehicle defect,19,504
+2026-02,12,Prove-the-debt demands,18,504
+2026-02,13,Other or unclear,7,504

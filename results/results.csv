@@ -1,0 +1,16 @@
+id,measure,value,unit,n,ci_low,ci_high,note
+claude_agree,AI labels match Elvina,60.0,%,150.0,52.0,67.5,Locked test set; Claude labeled before seeing her labels
+claude_kappa,"AI labels, Cohen's kappa",0.56,,150.0,0.48,0.64,Bootstrap 95% interval
+clf_agree,Small open-source classifier matches Elvina,47.3,%,150.0,39.5,55.3,TF-IDF + logistic regression trained on 360 labels
+clf_kappa,"Classifier, Cohen's kappa",0.41,,150.0,,,
+cfpb_issue_ceiling,Best possible match from the CFPB issue a consumer picks,32.7,%,150.0,,,Each issue mapped to its most common theme
+cfpb_subissue_ceiling,Best possible match from the CFPB sub-issue,48.7,%,150.0,,,Optimistic: mapping fitted on the same 150
+claude_sure_agree,AI agreement when it was confident,71.6,%,88.0,,,
+claude_unsure_agree,AI agreement when it flagged itself unsure,43.5,%,62.0,,,
+review_mean_s,Manual review time per complaint (mean),51.0,s,150.0,,,Timed in the labeling page
+review_median_s,Manual review time per complaint (median),30.0,s,150.0,,,
+hours_per_1000,"Manual hours to sort 1,000 complaints",14.2,h,150.0,,,"Mean time x 1,000"
+narratives,Auto-loan complaints with narratives analyzed,5668.0,,,,,"CFPB narratives archive, Sep 2025 to Feb 2026"
+clf_sure_agree,Browser classifier agreement on its more confident half,56.0,%,75.0,,,"Top probability at least 0.134, the median on the test set"
+clf_unsure_agree,Browser classifier agreement on its less confident half,37.3,%,75.0,,,Top probability below 0.134
+train_labels,Labels the classifier learned from,360.0,,,,,100 human practice labels + 260 AI labels; none from the test set

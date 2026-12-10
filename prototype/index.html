@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Complaint Triage Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: top bar; left = queue (the work), right = monthly brief (what it adds up to) */
+  --bg:#f4f5f2; --panel:#ffffff; --ink:#1d2421; --muted:#5f6a65; --line:#d9ddd8;
+  --accent:#2f5d50; --accent-soft:#e3ece8; --warn:#9a5b00; --warn-soft:#fbf0de; --ok:#2f6f3e;
+  --ui:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --display:"Source Serif 4",Georgia,serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){color-scheme:dark;
+    --bg:#121614;--panel:#1a201d;--ink:#e5ebe7;--muted:#9aa7a1;--line:#2d3632;
+    --accent:#86c2ae;--accent-soft:#22332d;--warn:#f0b65c;--warn-soft:#352a17;--ok:#7fcf92;}
+}
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#121614;--panel:#1a201d;--ink:#e5ebe7;--muted:#9aa7a1;--line:#2d3632;
+  --accent:#86c2ae;--accent-soft:#22332d;--warn:#f0b65c;--warn-soft:#352a17;--ok:#7fcf92;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:15px;line-height:1.45}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{background:var(--panel);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
+.brand{display:flex;flex-direction:column}
+.brand b{font-family:var(--display);font-weight:600;font-size:19px}
+.brand span{color:var(--muted);font-size:13px}
+.pill{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--muted)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:7px 12px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--panel);font-weight:600}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+select{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:6px 8px}
+.note{padding:10px 20px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 18px}
+.note b{color:var(--ink);font-weight:600}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:20px;padding:20px;max-width:1280px;margin:0 auto}
+@media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px 18px}
+h2{font-family:var(--display);font-weight:600;font-size:18px;margin:0}
+.sub{color:var(--muted);font-size:13px;margin:2px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.stat{border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.stat b{display:block;font-family:var(--display);font-size:22px;font-variant-numeric:tabular-nums}
+.stat span{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-top:6px}
+.tab{border:0;background:transparent;padding:8px 10px;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.list{display:flex;flex-direction:column}
+.item{border-bottom:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:4px minmax(0,1fr);gap:12px}
+.item .stripe{border-radius:2px;background:var(--line)}
+.item.unsure .stripe{background:var(--warn)}
+.item.done .stripe{background:var(--ok)}
+.meta{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.text{margin:6px 0 8px;max-width:75ch;overflow-wrap:anywhere}
+.text.clip{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.flag{font-size:12px;border-radius:999px;padding:1px 9px;border:1px solid currentColor}
+.flag.unsure{color:var(--warn);background:var(--warn-soft)}
+.flag.routed{color:var(--accent);background:var(--accent-soft)}
+.flag.done{color:var(--ok)}
+.link{border:0;background:none;color:var(--accent);cursor:pointer;padding:0;font-size:13px;text-decoration:underline}
+.empty{color:var(--muted);padding:18px 0}
+.brief h3{font-size:14px;margin:14px 0 4px;display:flex;justify-content:space-between;gap:8px}
+.brief h3 .chg{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:var(--warn)} .down{color:var(--ok)} .flat{color:var(--muted)}
+.brief blockquote{margin:4px 0 4px 0;padding:4px 0 4px 10px;border-left:3px solid var(--line);color:var(--muted);font-size:13.5px;max-width:70ch}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:4px 0 2px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.lead{font-size:14.5px;margin:10px 0 0}
+#msg{font-size:13px;color:var(--warn);min-height:1.2em;margin:8px 0 0}
+details.how{margin-top:14px;font-size:13px;color:var(--muted)}
+details.how summary{cursor:pointer;color:var(--ink);font-weight:600}
+details.how ul{padding-left:1.2em;margin:6px 0 0;display:flex;flex-direction:column;gap:4px}
+.sr{position:absolute;left:-9999px}
+@media (prefers-reduced-motion: no-preference){.item{transition:background .2s}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>Northgate Auto Finance</b><span>Complaint triage, prototype</span></div>
+  <span class="pill">Fictional lender · demo data</span>
+  <div class="controls">
+    <label for="month" class="sr">Month to brief</label>
+    <select id="month" aria-label="Month to brief"></select>
+    <label class="btn" for="file">Upload your complaints (CSV)</label>
+    <input id="file" type="file" accept=".csv,text/csv" class="sr">
+    <button class="btn" id="demo" type="button">Reload demo data</button>
+  </div>
+</header>
+<div class="note">
+  <span><b>Private by design:</b> every complaint is sorted inside this page. Nothing you load is uploaded anywhere.</span>
+  <span id="source">Demo data: 240 real complaints from the public CFPB database (December 2025 and January 2026), shown as if this fictional lender received them. Company names inside them are the real lenders the consumers named.</span>
+</div>
+<main>
+  <section class="card" aria-labelledby="qh">
+    <h2 id="qh">Triage queue</h2>
+    <p class="sub">The model routes complaints it is confident about. The rest wait for an analyst, who confirms or changes the theme with one click.</p>
+    <div class="stats">
+      <div class="stat"><b id="s-total">0</b><span>complaints this month</span></div>
+      <div class="stat"><b id="s-routed">0</b><span>routed automatically</span></div>
+      <div class="stat"><b id="s-wait">0</b><span>waiting for an analyst</span></div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" id="t-wait" aria-selected="true" type="button">Needs a person</button>
+      <button class="tab" role="tab" id="t-done" aria-selected="false" type="button">Reviewed</button>
+      <button class="tab" role="tab" id="t-routed" aria-selected="false" type="button">Routed</button>
+    </div>
+    <div class="list" id="list" role="tabpanel"></div>
+    <p id="msg" role="status"></p>
+  </section>
+  <section class="card brief" aria-labelledby="bh">
+    <h2 id="bh">Monthly brief for the director</h2>
+    <p class="sub" id="b-sub">Top themes this month, change from last month, and example complaints.</p>
+    <p class="lead" id="b-lead"></p>
+    <div id="b-body"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn primary" id="copy-brief" type="button">Copy brief</button>
+      <button class="btn" id="copy-labels" type="button">Copy reviewed labels (CSV)</button>
+    </div>
+    <details class="how">
+      <summary>How the model was tested</summary>
+      <ul>
+        <li>On 150 held-out complaints labeled blind by a person, this compact classifier picked the same theme 70 times (47%), and 42 of 74 times (57%) on the complaints above its confidence cut-off. That is why unsure complaints go to a person.</li>
+        <li>The confidence cut-off is the median confidence on that test set, so roughly half of complaints go to a person.</li>
+        <li>Analyst corrections can be copied out and used as new training labels, which is how the model would improve.</li>
+        <li>Upload a CSV with a text column (for example "Consumer complaint narrative") and, optionally, a date column ("Date received").</li>
+      </ul>
+    </details>
+  </section>
+</main>
+<script>
+(function(){
+"use strict";
+let M=null, DEMO=[], STOP=null, VI=null;
+const CUTOFF=0.134;
+const $=id=>document.getElementById(id);
+function classify(text){
+  const toks=(text.toLowerCase().match(/(?<![a-z0-9_])[a-z]{2,}(?![a-z0-9_])/g)||[]).filter(t=>!STOP.has(t));
+  const feats=toks.concat(toks.slice(1).map((t,i)=>toks[i]+' '+t));
+  const x=new Map(); for(const f of feats){const i=VI.get(f); if(i!==undefined)x.set(i,(x.get(i)||0)+1);}
+  let n=0; for(const [i,c] of x){const v=(1+Math.log(c))*M.idf[i]; x.set(i,v); n+=v*v;} n=Math.sqrt(n)||1;
+  const z=M.coef.map((r,k)=>{let s=M.intercept[k]; for(const [i,v] of x) s+=r[i]*v/n; return s;});
+  const mx=Math.max(...z), e=z.map(v=>Math.exp(v-mx)), S=e.reduce((a,b)=>a+b,0);
+  let best=0; e.forEach((v,k)=>{if(v>e[best])best=k;});
+  return {theme:M.names[best], p:e[best]/S, known:x.size};
+}
+let items=[], tab='wait', month='';
+function load(rows, label){
+  items=rows.filter(r=>r.text&&r.text.trim()).map((r,i)=>{const c=classify(r.text); const sure=c.p>=CUTOFF&&c.known>=3;
+    return {id:r.id||String(i+1), date:r.date||'', month:(r.date||'').slice(0,7)||'Undated', text:r.text, pred:c.theme, p:c.p, status:sure?'routed':'wait', final:sure?c.theme:null};});
+  const months=Array.from(new Set(items.map(d=>d.month))).sort();
+  const sel=$('month'); sel.replaceChildren(...months.map(m=>new Option(fmtMonth(m),m)));
+  month=months[months.length-1]||''; sel.value=month;
+  if(label) $('source').textContent=label;
+  $('msg').textContent=''; render();
+}
+function fmtMonth(m){ if(!/^\d{4}-\d{2}$/.test(m)) return m; const [y,mo]=m.split('-'); return new Date(Date.UTC(+y,+mo-1,1)).toLocaleString('en-US',{month:'long',year:'numeric',timeZone:'UTC'}); }
+function label(d){ return d.final||d.pred; }
+function render(){
+  const cur=items.filter(d=>d.month===month);
+  $('s-total').textContent=cur.length;
+  $('s-routed').textContent=cur.filter(d=>d.status==='routed').length;
+  $('s-wait').textContent=cur.filter(d=>d.status==='wait').length;
+  [['t-wait','wait'],['t-done','done'],['t-routed','routed']].forEach(([id,t])=>{
+    const n=cur.filter(d=>d.status===t).length; const b=$(id);
+    b.setAttribute('aria-selected',String(tab===t)); b.textContent={wait:'Needs a person',done:'Reviewed',routed:'Routed'}[t]+' ('+n+')';});
+  renderList(cur.filter(d=>d.status===tab)); renderBrief();
+}
+function renderList(rows){
+  const list=$('list'); list.replaceChildren();
+  if(!rows.length){const p=document.createElement('p'); p.className='empty'; p.textContent=tab==='wait'?'Nothing is waiting. Every complaint this month has a theme.':'None yet.'; list.appendChild(p); return;}
+  rows.slice(0,60).forEach(d=>{
+    const it=document.createElement('div'); it.className='item '+(d.status==='wait'?'unsure':d.status==='done'?'done':'');
+    const st=document.createElement('div'); st.className='stripe';
+    const body=document.createElement('div');
+    const meta=document.createElement('div'); meta.className='meta';
+    [d.date||'No date','#'+d.id,'Model: '+d.pred,'confidence '+Math.round(d.p*100)+'%'].forEach(t=>{const s=document.createElement('span'); s.textContent=t; meta.appendChild(s);});
+    const tx=document.createElement('p'); tx.className='text clip'; tx.textContent=d.text;
+    const row=document.createElement('div'); row.className='row';
+    const fl=document.createElement('span'); fl.className='flag '+(d.status==='wait'?'unsure':d.status==='done'?'done':'routed');
+    fl.textContent=d.status==='wait'?'Unsure: needs a person':d.status==='done'?'Reviewed: '+d.final:'Routed: '+d.final;
+    const more=document.createElement('button'); more.className='link'; more.type='button'; more.textContent='Show full text';
+    more.addEventListener('click',()=>{const c=tx.classList.toggle('clip'); more.textContent=c?'Show full text':'Show less';});
+    const sel=document.createElement('select'); sel.setAttribute('aria-label','Theme for complaint '+d.id);
+    sel.append(...M.names.map(n=>new Option(n,n))); sel.value=label(d);
+    const ok=document.createElement('button'); ok.className='btn'+(d.status==='wait'?' primary':''); ok.type='button';
+    ok.textContent=d.status==='done'?'Update':'Confirm theme';
+    ok.addEventListener('click',()=>{ d.final=sel.value; d.status='done'; d.changed=(sel.value!==d.pred); render(); $('msg').textContent='Saved #'+d.id+' as '+d.final+(d.changed?' (changed from the model’s pick).':'.'); });
+    row.append(fl,more,sel,ok);
+    body.append(meta,tx,row); it.append(st,body); list.appendChild(it);
+  });
+  if(rows.length>60){const p=document.createElement('p'); p.className='empty'; p.textContent='Showing the first 60 of '+rows.length+'.'; list.appendChild(p);}
+}
+function counts(m){ const c=new Map(); items.filter(d=>d.month===m).forEach(d=>c.set(label(d),(c.get(label(d))||0)+1)); return c; }
+function briefData(){
+  const months=Array.from($('month').options).map(o=>o.value); const prev=months[months.indexOf(month)-1];
+  const cur=counts(month), pc=prev?counts(prev):null; const total=[...cur.values()].reduce((a,b)=>a+b,0);
+  const top=[...cur.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([t,n])=>{
+    const ex=items.filter(d=>d.month===month&&label(d)===t).sort((a,b)=>(b.status==='done')-(a.status==='done')||b.p-a.p).slice(0,2)
+      .map(d=>d.text.split(' ').slice(0,28).join(' ')+'…');
+    const before=pc?(pc.get(t)||0):null; return {t,n,share:total?n/total:0,before,ex};});
+  const wait=items.filter(d=>d.month===month&&d.status==='wait').length;
+  return {total,top,prev,wait};
+}
+function renderBrief(){
+  const b=briefData(), body=$('b-body'); body.replaceChildren();
+  $('b-sub').textContent=fmtMonth(month)+(b.prev?' compared with '+fmtMonth(b.prev):'')+'.';
+  if(!b.total){$('b-lead').textContent='No complaints for this month.'; return;}
+  const t0=b.top[0];
+  $('b-lead').textContent=b.total+' complaints. The largest theme was '+t0.t.toLowerCase()+', '+Math.round(t0.share*100)+'% of the month.'+(b.wait?' '+b.wait+' complaints still await review, so these counts include the model’s unconfirmed picks.':' Every complaint has been routed or reviewed.');
+  b.top.forEach(r=>{
+    const h=document.createElement('h3'); const nm=document.createElement('span'); nm.textContent=r.t+' · '+r.n;
+    const ch=document.createElement('span'); ch.className='chg';
+    if(r.before==null){ch.textContent='no prior month'; ch.classList.add('flat');}
+    else{const d=r.n-r.before; ch.textContent=(d>0?'+':'')+d+' vs '+r.before; ch.classList.add(d>0?'up':d<0?'down':'flat');}
+    h.append(nm,ch);
+    const bar=document.createElement('div'); bar.className='bar'; const i=document.createElement('i'); i.style.width=Math.round(r.share*100)+'%'; bar.appendChild(i);
+    body.append(h,bar);
+    r.ex.forEach(e=>{const q=document.createElement('blockquote'); q.textContent=e; body.appendChild(q);});
+  });
+}
+function briefText(){
+  const b=briefData(); let s='Complaint brief: '+fmtMonth(month)+'\n'+b.total+' complaints'+(b.prev?' (compared with '+fmtMonth(b.prev)+')':'')+'.\n';
+  if(b.wait) s+=b.wait+' still await analyst review; counts include unconfirmed model picks.\n';
+  s+='\nTop themes\n';
+  b.top.forEach((r,k)=>{ s+=(k+1)+'. '+r.t+': '+r.n+' ('+Math.round(r.share*100)+'%)'+(r.before==null?'':', '+((r.n-r.before)>0?'+':'')+(r.n-r.before)+' vs last month')+'\n'; r.ex.forEach(e=>s+='   "'+e+'"\n'); });
+  s+='\nSorted by a prototype classifier with analyst review. Complaints are unverified allegations.';
+  return s;
+}
+function copy(text,ok){ try{ navigator.clipboard.writeText(text).then(()=>{$('msg').textContent=ok;},()=>{$('msg').textContent='Your browser blocked copying.';}); }catch(e){ $('msg').textContent='Your browser blocked copying.'; } }
+$('copy-brief').addEventListener('click',()=>copy(briefText(),'Brief copied. Paste it into an email or a doc.'));
+$('copy-labels').addEventListener('click',()=>{
+  const rows=items.filter(d=>d.status==='done'); if(!rows.length){$('msg').textContent='No reviewed complaints yet. Confirm a few in the queue first.'; return;}
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  copy(['complaint_id,date,model_theme,analyst_theme,changed'].concat(rows.map(d=>[q(d.id),q(d.date),q(d.pred),q(d.final),d.changed?1:0].join(','))).join('\n'),'Copied '+rows.length+' reviewed labels as CSV.');
+});
+['wait','done','routed'].forEach(t=>$('t-'+t).addEventListener('click',()=>{tab=t; render();}));
+$('month').addEventListener('change',e=>{month=e.target.value; render();});
+$('demo').addEventListener('click',()=>load(DEMO,'Demo data: 240 real complaints from the public CFPB database (December 2025 and January 2026), shown as if this fictional lender received them. Company names inside them are the real lenders the consumers named.'));
+function parseCSV(s){
+  const rows=[]; let row=[], f='', q=false;
+  for(let i=0;i<s.length;i++){const c=s[i];
+    if(q){ if(c==='"'){ if(s[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true; else if(c===','){row.push(f);f='';} else if(c==='\n'||c==='\r'){ if(c==='\r'&&s[i+1]==='\n')i++; row.push(f); rows.push(row); row=[]; f=''; } else f+=c; }
+  if(f!==''||row.length){row.push(f); rows.push(row);} return rows;
+}
+$('file').addEventListener('change',e=>{
+  const file=e.target.files&&e.target.files[0]; if(!file) return; if(!M){$('msg').textContent='The model is still loading. Try again in a moment.'; return;}
+  const r=new FileReader();
+  r.onload=()=>{ const rows=parseCSV(String(r.result)); if(rows.length<2){$('msg').textContent='That file has no rows.'; return;}
+    const h=rows[0].map(x=>x.trim().toLowerCase());
+    const ti=h.findIndex(x=>x.includes('narrative')||x==='text'||x.includes('complaint text')); const di=h.findIndex(x=>x.includes('date')); const ii=h.findIndex(x=>x==='complaint id'||x==='id');
+    if(ti<0){$('msg').textContent='No text column found. Name it "text" or "Consumer complaint narrative".'; return;}
+    const data=rows.slice(1).map(c=>({id:ii>=0?c[ii]:'', date:di>=0?toISO(c[di]):'', text:c[ti]||''})).filter(d=>d.text.trim());
+    if(!data.length){$('msg').textContent='No complaint text found in that file.'; return;}
+    load(data,'Your file: '+file.name+', '+data.length+' complaints, sorted in this page only.'); tab='wait'; render(); };
+  r.readAsText(file);
+});
+function toISO(v){ v=(v||'').trim(); if(/^\d{4}-\d{2}-\d{2}/.test(v)) return v.slice(0,10); const m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/); if(m){const y=m[3].length===2?'20'+m[3]:m[3]; return y+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0');} return ''; }
+$('list').innerHTML='<p class="empty">Loading the model and demo complaints\u2026</p>';
+Promise.all([fetch('model.json').then(r=>r.json()),fetch('demo.json').then(r=>r.json())]).then(([m,d])=>{
+  M=m; DEMO=d; STOP=new Set(M.stop); VI=new Map(M.vocab.map((t,i)=>[t,i])); load(DEMO);
+}).catch(()=>{$('list').innerHTML='<p class="empty">The model could not load. Reload the page to try again.</p>';});
+})();
+</script>
+</body>
+</html>
